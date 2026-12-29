@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>PDV Balcão</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Sistema interno de caixa de loja. Acesso só para a equipe.">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Balcão"><meta name="theme-color" content="#40261f">
+<style>
+@font-face{font-family:"Baloo 2";src:url(fonte-titulo.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonte-texto.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light;--bg:#eef2ed;--card:#fff;--tx:#33211d;--mut:#6d5f5a;--line:#dfe3dc;--ac:#c91056;--acs:#fdebf1;--on:#fff;--in:#23704a;--out:#b3301f;--choco:#40261f;--chocotx:#f4e9e4;--casq:#fff3d6;--casqtx:#6b4700;--titulo:"Baloo 2",system-ui,sans-serif;--nav:64px}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1b1412;--card:#271d1a;--tx:#f5ebe7;--mut:#bcaaa3;--line:#43332e;--ac:#ff7fab;--acs:#43202c;--on:#2a0a16;--in:#7fd3a5;--out:#ff9a8a;--choco:#120c0a;--casq:#43340f;--casqtx:#ffdf94}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Figtree,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--titulo);line-height:1.15;margin:0}
+h1{font-size:1.75rem;font-weight:700}
+h2{font-size:1.2rem;font-weight:700;margin-bottom:12px}
+p{margin:10px 0 0}
+p[role=status]:empty{margin:0}
+label{display:block;font-size:.85rem;font-weight:500;color:var(--mut)}
+input,select{display:block;margin-top:4px;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:8px;width:100%;min-height:44px;padding:9px 12px;font:16px Figtree,system-ui,sans-serif}
+button{font:600 .95rem Figtree,system-ui,sans-serif;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--mut)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.p{display:block;width:100%;min-height:50px;margin-top:14px;background:var(--ac);color:var(--on);border-color:var(--ac);font-size:1.02rem}
+.p:hover{filter:brightness(.93);border-color:var(--ac)}
+.sec{background:var(--acs);color:var(--ac);border-color:transparent}
+.c{background:var(--card);border-radius:14px;padding:18px;margin-bottom:16px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lg{grid-column:1/-1}
+.s{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;color:var(--mut);font-size:.88rem;margin-bottom:12px}
+.s b{display:block;font:700 1.35rem/1.2 var(--titulo);font-variant-numeric:tabular-nums}
+.in{color:var(--in)}.out,.r small.out{color:var(--out)}
+.r{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.r>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.r>span,.r>b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.r small{display:block;color:var(--mut);font-size:.85rem}
+.risco{text-decoration:line-through;color:var(--mut)!important}
+.tag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:6px;font-size:.78rem;font-weight:600}
+.r .tag{margin:4px 6px 0 0}
+.tag.ruim{background:var(--out);color:var(--card)}.tag.atencao{background:var(--casq);color:var(--casqtx)}
+.bt{color:var(--ac);font-weight:600;padding:8px 0}
+.r.es,#fiado .r,#equipe .r{flex-wrap:wrap}.r.es>div:first-child{min-width:100%}
+#fiado .r>div:first-child,#equipe .r>div:first-child{min-width:150px}
+.grupo{border-top:1px solid var(--line)}
+summary{padding:12px 0;cursor:pointer;font-weight:600}
+.canc{padding:12px;margin:0 0 12px;background:var(--bg);border-radius:10px}
+.bar{height:6px;border-radius:3px;background:var(--ac);margin-top:5px;min-width:3px}
+#troco{font:700 1.15rem var(--titulo)}#troco:empty,#fcstatus:empty{margin:0}
+#aviso:not(:empty),#conexao:not(:empty){margin:0 0 14px;padding:12px 14px;border-radius:10px;background:var(--casq);color:var(--casqtx);font-weight:600}
+/* entrada */
+.entrar{min-height:100dvh;display:grid;place-items:center;padding:20px;position:relative;isolation:isolate}
+.entrar::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.1;background:url("logo.svg") center/400px}
+.entrar>div{width:100%;max-width:400px}
+.entrar .c{padding:24px}
+.entrar label+label{margin-top:12px}
+.entrar img{display:block;width:100%;max-width:300px;margin:0 auto 18px;background:#fff;border-radius:10px;padding:6px}
+.pe{text-align:center;color:var(--mut);font-size:.85rem}
+/* estrutura */
+.lado{background:var(--choco);color:var(--chocotx)}
+.logo{display:block;background:#fff;border-radius:10px;padding:6px}
+.nav button{display:flex;align-items:center;background:none;border:0;color:inherit;position:relative}
+.nav .n{background:var(--ac);color:var(--on);border-radius:99px;min-width:20px;height:20px;padding:0 6px;font-size:.75rem;line-height:20px;text-align:center}
+.nav button[aria-current=true]{background:var(--ac);color:var(--on)}
+.nav button[aria-current=true] .n{background:var(--card);color:var(--ac)}
+.cab{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.cab h1{flex:1;min-width:0}
+.cab button{display:flex;align-items:center;gap:8px}
+#quem{display:block;color:var(--mut);font-size:.88rem;margin:2px 0 0;font-family:Figtree,system-ui,sans-serif;font-weight:400;overflow-wrap:anywhere}
+#som[aria-pressed=false]{color:var(--mut)}
+#avisos{background:var(--casq);color:var(--casqtx);border-radius:14px;padding:8px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+#avlista{flex:1 1 260px;min-width:0}
+.av{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;color:inherit;padding:6px 0}
+.av svg{width:18px;height:18px}.av:hover{text-decoration:underline}
+.av.ruim{color:var(--out)}
+#ciente{background:none;border-color:currentColor;color:inherit;font-size:.88rem}
+/* balcão */
+.seg{display:flex;gap:6px;margin-bottom:14px}
+.seg button{flex:1}.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--choco);color:var(--chocotx);border-color:var(--choco)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:12px -2px 4px;scrollbar-width:thin}
+.chips button{white-space:nowrap;flex:none}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.prod{--cor:var(--ac);display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--cor);border-radius:10px;padding:12px;min-height:104px;font-weight:600;line-height:1.25}
+.prod:hover{border-color:var(--mut);border-top-color:var(--cor)}
+button.prod:active,.tam button:active{transform:scale(.97)}
+.prod b{font:700 1.15rem var(--titulo);font-variant-numeric:tabular-nums}
+.tam{display:flex;gap:6px}
+.tam button{flex:1;padding:4px 2px;min-height:46px;font-size:.78rem;font-weight:500;color:var(--mut);background:var(--bg);line-height:1.2}
+.tam button b{display:block;font-size:.98rem;color:var(--tx)}
+.prod.lanche{--cor:#8a5432}.prod.acai{--cor:#6b3a86}.prod.sorvete{--cor:var(--ac)}.prod.bebida{--cor:#4f9e73}.prod.outro{--cor:#d9a441}
+.ng{display:flex;gap:8px;align-items:baseline}.ng small{color:var(--mut);font-weight:400;flex:1}.ng b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ng::before{content:"+";width:14px;color:var(--mut)}details[open]>.ng::before{content:"−"}
+#ngrupos{margin-top:12px}#nja:empty{margin:0}.sep{margin-top:18px}.esq{text-align:left;margin:-4px 0 12px}
+#avulso{margin-top:16px}
+#avulso summary{padding:0}
+#avulso[open] summary{margin-bottom:12px}
+.comanda{padding-bottom:26px;border-radius:14px 14px 0 0;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px dashed var(--line);padding:12px 0;font:700 1.1rem var(--titulo)}
+.total b{font-size:1.9rem;line-height:1;font-variant-numeric:tabular-nums}
+.it{border-top:1px solid var(--line);padding:10px 0}
+.it:first-child{border-top:0;padding-top:0}
+.it .l{display:flex;gap:10px;align-items:baseline;justify-content:space-between;font-weight:600}
+.it .l span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.it .m{display:flex;gap:6px;align-items:center;margin-top:6px}
+.it .m button{min-width:40px;padding:4px 10px}
+.it .m b{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
+.it .m .obs{margin-left:auto;border:0;color:var(--ac);background:none}
+.vazio{color:var(--mut);text-align:center;padding:14px 0}
+#irvenda{position:fixed;left:12px;right:12px;bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 10px);z-index:5;margin:0;width:auto;box-shadow:0 4px 14px rgb(64 38 31/.35)}
+@media(max-width:899px){
+ .lado .logo{display:none}
+ .lado{position:fixed;left:0;right:0;bottom:0;z-index:10;padding-bottom:env(safe-area-inset-bottom,0px)}
+ .nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:var(--nav)}
+ .nav button{flex-direction:column;justify-content:center;gap:2px;font-size:.74rem;font-weight:500;padding:4px 2px;border-radius:0}
+ .nav .n{position:absolute;top:5px;left:calc(50% + 6px)}
+ .nav.tem button.extra{display:none}
+ .nav.aberta button.extra{display:flex;flex-direction:row;justify-content:flex-start;gap:12px;font-size:1rem;padding:0 18px;height:52px;background-color:var(--choco)}
+ .nav.aberta button.extra[aria-current=true]{background:var(--ac)}
+ .nav.aberta button.extra .n{position:static}
+ .nav.aberta{position:relative}
+ .nav.aberta button.extra{position:absolute;right:0;width:230px;bottom:calc(var(--nav) + var(--i)*52px)}
+ .corpo{padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(var(--nav) + env(safe-area-inset-bottom,0px) + 84px)}
+ .cab button span{display:none}.cab button{padding:8px 10px}
+ .cab .mini{width:96px;padding:3px;border-radius:8px}
+ .cab h1{font-size:1.45rem}
+ .c{padding:16px}
+}
+@media(min-width:900px){
+ #app{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+ .lado{padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+ .lado .logo{width:100%;margin-bottom:20px}
+ .nav{display:grid;gap:4px}
+ .nav button{gap:12px;width:100%;min-height:46px;padding:8px 12px;font-size:1rem;font-weight:500}
+ .nav button:not([aria-current=true]):hover{background:rgb(255 255 255/.09)}
+ .nav .n{margin-left:auto}
+ .nav .mais,#irvenda,.cab .mini{display:none}
+ .corpo{padding:22px 26px 40px;max-width:1360px;width:100%}
+ .pdv{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}
+ .pdv .dir{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
+ .par{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:18px;align-items:start}
+ .meia{max-width:760px}
+}
+@media(prefers-reduced-motion:no-preference){button.prod,.tam button{transition:transform .08s}}
+</style></head><body>
+<div class="entrar" id="entrar"><div><p id="aviso" role="status"></p><form class="c" id="login" hidden>
+<img src="logo.svg" alt="PDV Balcão">
+<label>Usuário ou e-mail<input id="email" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="nome.sobrenome" required></label>
+<label>Senha<input id="senha" type="password" autocomplete="current-password" required></label>
+<button class="p">Entrar</button><p id="lmsg" role="status"></p></form>
+<button type="button" class="p sec" id="sair2" hidden>Entrar com outro usuário</button>
+<p class="pe">Sistema interno de caixa. Acesso só para a equipe.</p></div></div>
+<div id="app" hidden><aside class="lado"><img class="logo" src="logo.svg" alt="PDV Balcão"><nav class="nav" id="nav" aria-label="Telas"></nav></aside>
+<main class="corpo"><header class="cab"><img class="logo mini" src="logo.svg" alt=""><h1><span id="titulo">Caixa</span><span id="quem"></span></h1>
+<button type="button" id="som"></button><button type="button" id="sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg><span>Sair</span></button></header>
+<p id="conexao" role="status"></p>
+<div id="avisos" role="status" hidden><div id="avlista"></div><button type="button" id="ciente">Estou ciente, parar o som hoje</button></div>
+<section data-aba="Caixa"><div class="pdv"><div>
+<div class="seg dono" id="seg"><button type="button" data-t="e" aria-pressed="true">Venda</button><button type="button" data-t="s" aria-pressed="false">Saída de dinheiro</button></div>
+<select id="tipo" hidden aria-hidden="true"><option value="e">Venda</option><option value="s">Saída</option></select>
+<div class="venda"><label>Buscar produto<input id="busca" type="search" autocomplete="off" placeholder="ex.: açaí 500"></label>
+<div class="chips" id="chips"></div><div class="grade" id="grade"></div></div>
+<details class="c" id="avulso"><summary>Valor avulso, fora do cardápio</summary>
+<form id="flanc"><div class="g">
+<label>Valor (R$)<input id="valor" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+<label>Categoria<select id="cat"></select></label>
+<label class="lg">Observação<input id="desc" maxlength="100" placeholder="opcional"></label>
+</div><button class="p sec venda" id="add">Adicionar à venda</button><p id="msg" role="status"></p></form></details></div>
+<form class="dir c comanda" id="fpag"><h2 id="tcar">Venda atual</h2><div id="itens"></div>
+<div class="total venda"><span>Total</span><b id="total"></b></div><div class="g">
+<label>Pagamento<select id="pag"><option>Pix</option><option>Dinheiro</option><option>Débito</option><option>Crédito</option><option value="Fiado">Fiado</option></select></label>
+<label class="dono">Data<input id="data" type="date"></label>
+<label id="lcli" class="lg" hidden>Cliente<input id="cli" list="clis" maxlength="60" autocomplete="off"><datalist id="clis"></datalist></label>
+<label id="ldado" class="lg" hidden>Valor recebido, para calcular o troco<input id="dado" inputmode="decimal" autocomplete="off" placeholder="opcional"></label>
+</div><p id="troco"></p><button class="p" id="fin">Finalizar venda</button><p id="finmsg" role="status"></p></form></div>
+<div class="c"><h2 id="tlista"></h2><div id="lista"></div></div>
+<button type="button" class="p" id="irvenda" hidden></button></section>
+<section data-aba="Fiado"><div class="meia"><div class="c"><h2>Contas em aberto</h2><p id="fmsg" role="status"></p><div id="fiado"></div></div>
+<div class="c dono"><h2>Fiado cancelado (últimos 50)</h2><div id="fcanc"></div></div></div></section>
+<section data-aba="Estoque"><div class="par"><form class="c dono" id="festoque"><h2>Novo item no estoque</h2><div class="g">
+<label class="lg">Nome<input id="en" maxlength="80" autocomplete="off" placeholder="ex.: Pão de hambúrguer"></label>
+<label>Quantidade atual<input id="eq" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+<label>Unidade<select id="eun"><option value="un">unidade</option><option>kg</option><option>g</option><option>L</option><option>ml</option><option value="cx">caixa</option><option value="pct">pacote</option></select></label>
+<label>Avisar quando chegar a<input id="em" inputmode="decimal" autocomplete="off" placeholder="ex.: 10"></label>
+<label>Validade<input id="ev" type="date"></label></div>
+<button class="p" id="esadd">Cadastrar item</button></form>
+<div class="c"><h2>Itens</h2><p id="esmsg" role="status"></p><label>Buscar<input id="esbusca" type="search" autocomplete="off"></label><div id="eslista"></div></div></div></section>
+<section data-aba="Fechamento" class="dono"><div class="par"><form class="c" id="ffecho"><h2>Fechamento de caixa</h2><div class="g">
+<label>Dia<input id="fcd" type="date"></label>
+<label>Troco do começo do dia<input id="fct" inputmode="decimal" autocomplete="off" placeholder="0,00"></label></div>
+<button type="button" class="p sec" id="fcg">Guardar o troco</button>
+<div id="fcconta"></div><div class="r"><div><b>Deve ter na gaveta</b></div><b id="fcesp"></b></div><div class="g">
+<label>Retirado da gaveta no dia<input id="fcr" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+<label>Dinheiro contado<input id="fcc" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+<label class="lg">Observação<input id="fco" maxlength="200" placeholder="opcional"></label></div>
+<p><b id="fcdif"></b></p><button class="p" id="fcf">Fechar o caixa</button><p id="fcmsg" role="status"></p><p id="fcstatus"></p>
+<a class="bt" id="fcwpp" target="_blank" rel="noopener">Enviar resumo do dia no WhatsApp</a></form>
+<div class="c"><h2>Últimos fechamentos</h2><div id="fclista"></div></div></div></section>
+<section data-aba="Notas" class="dono"><div class="par"><form class="c" id="fnota"><h2>Vendas para a nota</h2>
+<div class="chips" id="natalho"><button type="button" data-q="mes">Este mês</button><button type="button" data-q="ant">Mês passado</button><button type="button" data-q="sem">Últimos 7 dias</button></div>
+<div class="g"><label>De<input id="ni" type="date"></label><label>Até<input id="nf" type="date"></label></div>
+<p class="pe esq" style="margin:12px 0 0">Soma todas as formas de pagamento. O fiado só entra no dia em que o cliente paga.</p><p id="nja" class="out"></p><div id="ngrupos"></div><div class="total"><span>Total</span><b id="ntotal"></b></div>
+<div class="g"><button type="button" class="sec" id="ncopiar">Copiar valores</button><button type="button" class="sec" id="nbaixar">Baixar planilha</button></div>
+<label class="sep">Número da nota emitida<input id="nnum" maxlength="60" autocomplete="off" placeholder="depois de emitir no emissor do governo"></label>
+<button class="p" id="nreg">Registrar nota emitida</button><p id="nmsg2" role="status"></p></form>
+<div class="c"><h2>Notas registradas</h2><p class="pe esq">Este registro é só o seu controle. A nota que vale é a do emissor do governo.</p><div id="nlista"></div></div></div></section>
+
+<section data-aba="Resumo" class="dono"><div class="meia"><div class="c"><h2>Hoje</h2><div class="s" id="th"></div><div id="ph"></div></div>
+<div class="c"><label>Mês<input id="mes" type="month"></label><br><div class="s" id="tm"></div><div id="pm"></div></div>
+<div class="c"><h2>Mais vendidos no mês</h2><div id="mv"></div></div></div></section>
+<section data-aba="Produtos" class="dono"><div class="par"><form class="c" id="fprod"><h2>Novo produto</h2><div class="g">
+<label>Nome<input id="pn" maxlength="120"></label><label>Preço (R$)<input id="pp" inputmode="decimal" placeholder="8,50"></label></div>
+<label>Categoria<input id="pcat" list="pcats" maxlength="60" placeholder="ex.: Bebidas"></label><datalist id="pcats"></datalist>
+<button class="p" id="padd">Cadastrar produto</button><p id="pmsg" role="status"></p></form>
+<div class="c"><h2>Cadastrados</h2><label>Buscar<input id="pbusca" type="search" autocomplete="off"></label><div id="plista"></div></div></div></section>
+<section data-aba="Equipe" class="dono"><div class="par"><form class="c" id="fequipe"><h2>Nova pessoa</h2><div class="g">
+<label>Usuário<input id="eu1" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="nome.sobrenome" required></label>
+<label>Senha provisória<input id="eu2" minlength="8" maxlength="72" autocomplete="off" placeholder="mínimo 8" required></label>
+<label class="lg">Acesso<select id="eu3"><option value="funcionario">Funcionário: vende e recebe fiado</option><option value="dono">Dono: vê e muda tudo, inclusive a equipe</option></select></label></div>
+<button class="p" id="eadd">Criar usuário</button><p id="nmsg" role="status"></p></form><div class="c"><h2>Quem pode usar o caixa</h2><p id="emsg" role="status"></p><div id="equipe"></div></div></div></section>
+<section data-aba="Senha"><div class="meia"><form class="c" id="fsenha"><h2>Trocar minha senha</h2>
+<label>Nova senha<input id="nova" type="password" autocomplete="new-password" minlength="8" required></label>
+<button class="p">Salvar senha</button><p id="smsg" role="status"></p></form></div></section>
+</main></div>
+<script src="supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
+</body></html>
